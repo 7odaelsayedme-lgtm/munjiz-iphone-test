@@ -47,7 +47,7 @@
 
     $('#newBtn').click(); await sleep(500);
     type('اكتب خطابًا لشركة المقاولات نطلب فيه تمديد مدة التنفيذ أسبوعين بسبب تأخر التوريد');
-    const c1 = credits(); $('#cmd').requestSubmit();
+    const c1 = credits(); $('#cmd').requestSubmit(); $('#prompt').blur();
     check('letter finished', await waitPhase('s-review'));
     check('letter costs 1 point', credits() === c1 - 1, `${c1} → ${credits()}`);
     window.scrollTo(0,0); await shot('letter');

@@ -227,17 +227,17 @@ body.signed .stamp{opacity:.9;transform:rotate(-12deg)}
 /* inferred detail */
 .inf{position:relative;background:#FFE3C8;color:#853605;border-bottom:1px solid #EF6C2B;border-radius:4px;padding:0 3px;cursor:pointer;outline:0}
 body.signed .inf{background:none;color:inherit;border:0;padding:0;cursor:auto}
-.tip{position:absolute;z-index:30;bottom:calc(100% + 10px);inset-inline-start:50%;transform:translate(50%,4px);opacity:0;pointer-events:none;
-  width:max-content;max-width:240px;padding:9px 12px;border-radius:13px;font-size:12.5px;line-height:1.7;color:#E6EDF5;font-weight:400;
+.tip{position:absolute;z-index:30;bottom:calc(100% + 10px);inset-inline-start:50%;transform:translate(calc(50% + var(--dx,0px)),4px);opacity:0;pointer-events:none;
+  width:max-content;max-width:min(240px,calc(100vw - 32px));padding:9px 12px;border-radius:13px;font-size:12.5px;line-height:1.7;color:#E6EDF5;font-weight:400;
   background:linear-gradient(180deg,rgba(22,28,42,.96),rgba(12,16,26,.97));border:1px solid rgba(6,182,212,.32);
   box-shadow:0 16px 34px #0007,inset 0 1px 0 rgba(255,255,255,.14);transition:opacity .15s,transform .15s var(--ease)}
-.tip::after{content:"";position:absolute;top:100%;inset-inline-start:50%;width:9px;height:9px;transform:translate(50%,-50%) rotate(45deg);
+.tip::after{content:"";position:absolute;top:100%;inset-inline-start:50%;width:9px;height:9px;transform:translate(calc(50% - var(--dx,0px)),-50%) rotate(45deg);
   background:rgba(12,16,26,.97);border-right:1px solid rgba(6,182,212,.32);border-bottom:1px solid rgba(6,182,212,.32)}
 [data-theme="light"] .tip{color:#0F172A;background:linear-gradient(180deg,#fff,#F4F9FD);box-shadow:0 14px 30px -10px #203A6640,inset 0 1px 0 #fff}
 [data-theme="light"] .tip::after{background:#F4F9FD}
 .tip b{display:flex;align-items:center;gap:6px;color:var(--cyan-2);font-weight:600;margin-bottom:2px}
 [data-theme="light"] .tip b{color:var(--cyan-3)}
-.inf.open .tip{opacity:1;transform:translate(50%,0);pointer-events:auto}
+.inf.open .tip{opacity:1;transform:translate(calc(50% + var(--dx,0px)),0);pointer-events:auto}
 body.signed .tip{display:none}
 
 /* skeleton while drafting */
@@ -784,11 +784,19 @@ body:not(.signed) .btn-download{display:none}
   /* inferred tooltip: opens on tap (iOS has no hover) */
   function bindInferred(){
     $$('.inf').forEach(el => {
-      el.addEventListener('click', ev => { ev.stopPropagation(); el.classList.toggle('open'); });
-      el.addEventListener('mouseenter', () => el.classList.add('open'));
+      el.addEventListener('click', ev => { ev.stopPropagation(); el.classList.toggle('open'); fitTip(el); });
+      el.addEventListener('mouseenter', () => { el.classList.add('open'); fitTip(el); });
       el.addEventListener('mouseleave', () => el.classList.remove('open'));
       el.addEventListener('keydown', ev => { if (ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); el.classList.toggle('open'); } });
     });
+  }
+  /* keep the tooltip inside the screen on narrow phones */
+  function fitTip(el){
+    const tip = el.querySelector('.tip'); if (!tip) return;
+    tip.style.setProperty('--dx','0px');
+    const r = tip.getBoundingClientRect(), m = 12, W = document.documentElement.clientWidth;
+    let dx = 0; if (r.right > W - m) dx = W - m - r.right; else if (r.left < m) dx = m - r.left;
+    tip.style.setProperty('--dx', Math.round(dx)+'px');
   }
   document.addEventListener('click', () => $$('.inf.open').forEach(x => x.classList.remove('open')));
 
