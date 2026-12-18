@@ -1,0 +1,16 @@
+name: iPhone Safari test
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ci/run.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-shots
+          path: shots
